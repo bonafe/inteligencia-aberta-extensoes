@@ -7,5 +7,5 @@ set -euo pipefail
 NUCLEO="${NUCLEO:-$(cd "$(dirname "$0")/../../inteligencia-aberta" && pwd)}"
 cd "$NUCLEO"
 exec docker compose exec -T -w /opt/ia-extensoes \
-  -e EXTENSOES="ia_gastos.apps.GastosConfig,ia_saude.apps.SaudeConfig" \
+  -e EXTENSOES="ia_gastos.apps.GastosConfig,ia_saude.apps.SaudeConfig,ia_localizacao.apps.LocalizacaoConfig" \
   portal python -m pytest -q -p no:cacheprovider "$@"
