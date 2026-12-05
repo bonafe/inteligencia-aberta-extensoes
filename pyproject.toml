@@ -1,0 +1,20 @@
+[project]
+name = "inteligencia-aberta-extensoes"
+version = "1"
+description = "Extensões de domínio do Inteligência Aberta: Gastos e Saúde"
+requires-python = ">=3.12"
+
+# O nome do entry point é o que o administrador põe em EXTENSOES (ADR 023).
+[project.entry-points."inteligencia_aberta.extensoes"]
+gastos = "ia_gastos.apps:GastosConfig"
+saude = "ia_saude.apps:SaudeConfig"
+
+[tool.setuptools.packages.find]
+include = ["ia_*"]
+
+[tool.setuptools.package-data]
+"*" = ["templates/**/*.html"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
