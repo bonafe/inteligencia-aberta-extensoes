@@ -1,0 +1,14 @@
+{
+  "name": "ia-pt-projetos",
+  "tag": "ia-pt-projetos",
+  "title": "Projetos do PlantaTerra",
+  "version": "1.0.0",
+  "category": "intelligence",
+  "description": "Escolhe uma propriedade importada do PlantaTerra.",
+  "module": "./ia-pt-projetos.js",
+  "inputs": {  },
+  "outputs": { "selected": { "type": "Entity" } },
+  "actions": {},
+  "config": { "entity": { "type": "reference" } },
+  "capabilities": ["domain-data", "connectable", "resizable"]
+}

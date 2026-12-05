@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Plantios — PlantaTerra{% endblock %}
+{% block content %}
+<style>
+  table.t { width:100%; border-collapse:collapse; font-size:.86rem; background:#fff; color:#111827; }
+  table.t th, table.t td { text-align:left; padding:.35rem .5rem; border-top:1px solid #f1f5f9; }
+</style>
+<h1>Plantios</h1>
+<p><a href="{% url 'plantaterra:projetos' %}?organizacao={{ org.pk }}">← PlantaTerra</a></p>
+<form method="get">
+  <input type="hidden" name="organizacao" value="{{ org.pk }}">
+  <input name="especie" value="{{ especie }}" placeholder="Espécie">
+  <select name="saf"><option value="">Todos os SAFs</option>
+    {% for id, nome in safs %}<option value="{{ id }}" {% if id == saf %}selected{% endif %}>{{ nome }}</option>{% endfor %}
+  </select>
+  <input name="linha" value="{{ linha }}" placeholder="Linha nº" size="6">
+  <button type="submit">Filtrar</button>
+</form>
+<p>{{ total }} plantio(s){% if total > limite %}, mostrando os primeiros {{ limite }}{% endif %}.</p>
+<table class="t">
+  <tr><th>Espécie</th><th>SAF</th><th>Linha</th><th>Metro</th><th>Plantado em</th><th>Situação</th></tr>
+  {% for p in plantios %}
+  <tr>
+    <td><a href="{% url 'plantaterra:plantio' p.pk %}">{{ p.especie }}</a></td>
+    <td>{{ p.linha.saf.nome }}</td>
+    <td>{{ p.linha.numero|default_if_none:p.linha.nome }}</td>
+    <td>{{ p.metro|add:1 }}</td>
+    <td>{{ p.data_plantio|date:"d/m/Y"|default:"—" }}</td>
+    <td>{{ p.get_situacao_display }}</td>
+  </tr>
+  {% empty %}<tr><td colspan="6">Nenhum plantio.</td></tr>{% endfor %}
+</table>
+{% endblock %}

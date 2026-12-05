@@ -5,7 +5,7 @@ import pytest
 def pytest_collection_modifyitems(config, items):
     from django.apps import apps
 
-    faltando = [a for a in ("ia_gastos", "ia_saude", "ia_localizacao") if not apps.is_installed(a)]
+    faltando = [a for a in ("ia_gastos", "ia_saude", "ia_localizacao", "ia_plantaterra") if not apps.is_installed(a)]
     if faltando:
         raise pytest.UsageError(
             f"extensões não ligadas: {', '.join(faltando)}. Rode por scripts/testar.sh (define EXTENSOES).")

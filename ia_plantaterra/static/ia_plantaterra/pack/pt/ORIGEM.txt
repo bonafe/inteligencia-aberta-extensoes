@@ -1,0 +1,2 @@
+Cópia de plantaterra/src/html, commit 89e78bf.
+Não editar: scripts/sincronizar_plantaterra.sh

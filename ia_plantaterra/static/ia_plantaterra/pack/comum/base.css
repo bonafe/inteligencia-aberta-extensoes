@@ -1,0 +1,18 @@
+/* Variáveis que os componentes do PlantaTerra esperam do hospedeiro, e a moldura dos adaptadores. */
+:host {
+    --cor-primaria: #2f855a; --cor-primaria-escura: #22543d; --cor-texto: #1a202c; --cor-texto-suave: #4a5568;
+    --cor-borda: #cbd5e0; --cor-fundo-pagina: #fff;
+    display: flex; flex-direction: column; height: 100%; min-height: 320px;
+    font: 14px system-ui, sans-serif; color: var(--cor-texto); background: var(--cor-fundo-pagina);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 8px; }
+#status { color: var(--cor-texto-suave); }
+#status.error { color: #c53030; }
+button, select { font: inherit; color: var(--cor-texto); background: var(--cor-fundo-pagina); border: 1px solid var(--cor-borda); border-radius: 8px; padding: 4px 10px; }
+@media (pointer: coarse) { button, select { min-height: 44px; font-size: 16px; } }
+@media (prefers-color-scheme: dark) {
+    :host { --cor-primaria-escura: #9ae6b4; --cor-texto: #edf2f7; --cor-texto-suave: #a0aec0; --cor-borda: #4a5568; --cor-fundo-pagina: #1a202c; }
+}
+button[aria-pressed="true"] { border-color: var(--cor-primaria); box-shadow: inset 0 0 0 1px var(--cor-primaria); font-weight: 600; }

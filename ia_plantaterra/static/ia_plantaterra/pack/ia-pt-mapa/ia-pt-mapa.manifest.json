@@ -1,0 +1,14 @@
+{
+  "name": "ia-pt-mapa",
+  "tag": "ia-pt-mapa",
+  "title": "Mapa da propriedade (PlantaTerra)",
+  "version": "1.0.0",
+  "category": "intelligence",
+  "description": "Perímetros, níveis, curvas, SAF e contexto no mapa do PlantaTerra.",
+  "module": "./ia-pt-mapa.js",
+  "inputs": { "entity": { "type": "Entity" } },
+  "outputs": {  },
+  "actions": {},
+  "config": { "entity": { "type": "reference" } },
+  "capabilities": ["domain-data", "connectable", "resizable"]
+}

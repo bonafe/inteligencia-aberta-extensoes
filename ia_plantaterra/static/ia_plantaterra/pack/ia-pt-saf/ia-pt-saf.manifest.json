@@ -1,0 +1,14 @@
+{
+  "name": "ia-pt-saf",
+  "tag": "ia-pt-saf",
+  "title": "Matriz do SAF (PlantaTerra)",
+  "version": "1.0.0",
+  "category": "intelligence",
+  "description": "As fileiras de um SAF, metro a metro, com as plantas.",
+  "module": "./ia-pt-saf.js",
+  "inputs": { "entity": { "type": "Entity" } },
+  "outputs": {  },
+  "actions": {},
+  "config": { "entity": { "type": "reference" } },
+  "capabilities": ["domain-data", "connectable", "resizable"]
+}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}PlantaTerra — Inteligência Aberta{% endblock %}
+
+{% block content %}
+<style>
+  .bloco { background:#fff; color:#111827; border:1px solid #e5e7eb; border-radius:8px; padding:1.25rem 1.5rem; margin-top:1.25rem; }
+  table.t { width:100%; border-collapse:collapse; font-size:.86rem; }
+  table.t th, table.t td { text-align:left; padding:.35rem .5rem; border-top:1px solid #f1f5f9; }
+  .menor { font-size:.78rem; color:#64748b; }
+</style>
+<h1>PlantaTerra</h1>
+<p><a href="{% url 'plantaterra:plantios' %}?organizacao={{ org.pk }}">Ver plantios e histórico</a></p>
+{% if organizacoes|length > 1 %}
+<form method="get">
+  <label>Organização
+    <select name="organizacao" onchange="this.form.requestSubmit()">
+      {% for o in organizacoes %}<option value="{{ o.pk }}" {% if o.pk == org.pk %}selected{% endif %}>{{ o.name }}</option>{% endfor %}
+    </select>
+  </label>
+</form>
+{% endif %}
+
+{% if pode_importar %}
+<div class="bloco">
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    <label>Backup do aplicativo (.json)
+      <input type="file" name="arquivo" accept=".json,application/json" required></label>
+    <button type="submit">Importar</button>
+  </form>
+  <p class="menor">No PlantaTerra, toque em "⭳ Backup". Reimportar atualiza os mesmos projetos.</p>
+</div>
+{% endif %}
+
+<div class="bloco">
+  <table class="t">
+    <tr><th>Projeto</th><th>Nível</th><th>Perímetros</th><th>Estações</th><th>SAFs</th></tr>
+    {% for p in projetos %}
+    <tr>
+      <td>{{ p.content.nome }}</td>
+      <td>{{ p.get_classification_level_display }}</td>
+      <td>{{ p.content.dados.trilhas|length }}</td>
+      <td>{{ p.content.dados.estacoes|length }}</td>
+      <td>{{ p.content.dados.safs|length }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">Nenhum projeto importado.</td></tr>
+    {% endfor %}
+  </table>
+  <p class="menor">{{ especies }} ficha(s) de espécie. Para ver mapa e SAF, abra o
+    <a href="/agora/">Agora</a> e adicione os componentes "PlantaTerra".</p>
+</div>
+
+{% if pode_importar %}
+<div class="bloco">
+  <h2>Backups recebidos</h2>
+  <table class="t">
+    <tr><th>Exportado em</th><th>Projetos</th><th>Tamanho</th><th></th></tr>
+    {% for b in backups %}
+    <tr>
+      <td>{{ b.exportado|date:"d/m/Y H:i" }}</td>
+      <td>{{ b.projetos|join:", " }}</td>
+      <td>{{ b.tamanho|filesizeformat }}</td>
+      <td><a href="{% url 'plantaterra:baixar_backup' b.pk %}">Baixar</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">Nenhum backup guardado.</td></tr>
+    {% endfor %}
+  </table>
+  <p class="menor">Os arquivos ficam nesta instância; guarde também uma cópia fora dela.</p>
+</div>
+{% endif %}
+{% endblock %}

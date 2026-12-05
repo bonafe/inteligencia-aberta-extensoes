@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ plantio.especie }} — PlantaTerra{% endblock %}
+{% block content %}
+<style>
+  table.t { width:100%; border-collapse:collapse; font-size:.86rem; background:#fff; color:#111827; }
+  table.t th, table.t td { text-align:left; padding:.35rem .5rem; border-top:1px solid #f1f5f9; }
+</style>
+<h1>{{ plantio.especie }}</h1>
+<p><a href="{% url 'plantaterra:plantios' %}?organizacao={{ plantio.tenant_id }}">← Plantios</a></p>
+<p>{{ plantio.linha.saf.projeto_nome }} — {{ plantio.linha.saf.nome }}, linha
+  {{ plantio.linha.numero|default_if_none:plantio.linha.nome }}, metro {{ plantio.metro|add:1 }}.
+  {{ plantio.get_situacao_display }}.</p>
+<p>Quantidade: {{ plantio.quantidade|floatformat|default:"—" }} · Sementes: {{ plantio.sementes|floatformat|default:"—" }}
+  · Plantado em: {{ plantio.data_plantio|date:"d/m/Y"|default:"—" }}</p>
+{% if plantio.observacao %}<p>{{ plantio.observacao }}</p>{% endif %}
+<h2>Histórico</h2>
+<table class="t">
+  <tr><th>Backup de</th><th>O que houve</th><th>Antes</th><th>Depois</th></tr>
+  {% for e in eventos %}
+  <tr>
+    <td>{{ e.quando|date:"d/m/Y H:i" }}</td>
+    <td>{{ e.get_tipo_display }}</td>
+    <td>{% if e.tipo == "alterado" %}{% for c, v in e.antes.items %}{{ c }}: {{ v|default_if_none:"—" }}<br>{% endfor %}{% endif %}</td>
+    <td>{% if e.tipo == "alterado" %}{% for c, v in e.depois.items %}{{ c }}: {{ v|default_if_none:"—" }}<br>{% endfor %}{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p>As datas são as da exportação do backup, não as do que aconteceu no campo.</p>
+{% endblock %}
