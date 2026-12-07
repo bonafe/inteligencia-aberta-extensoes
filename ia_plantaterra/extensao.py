@@ -1,6 +1,6 @@
 """Manifesto do PlantaTerra: o back up do aplicativo vira artefatos e os componentes dele aparecem no Agora."""
 
-from apps.extensoes.contrato import Extensao, ItemMenu, PackUI, TipoDado, Vocabulario
+from apps.extensoes.contrato import Entrada, Extensao, ItemMenu, PackUI, TipoDado, Vocabulario
 
 EXTENSAO = Extensao(
     nome="plantaterra",
@@ -17,6 +17,7 @@ EXTENSAO = Extensao(
         TipoDado("pt:Plantio", "Plantio", piso="restrito"),
         TipoDado("pt:Especie", "Ficha de espécie", piso="publico"),
     ),
+    entradas=(Entrada("plantaterra.projeto", "PlantaTerra (um projeto por envio)", "ia_plantaterra.recebimento.receber"),),
     menu=(ItemMenu("PlantaTerra", "plantaterra:projetos"),),
     packs=(PackUI(base="ia_plantaterra/pack/", manifestos=(
         "ia-pt-projetos/ia-pt-projetos.manifest.json",

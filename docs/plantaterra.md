@@ -20,6 +20,21 @@ Linhas, metros e leituras ficam dentro do projeto, com os UUIDs do aplicativo. O
 guardado como veio no bucket `inteligencia-aberta-entrada`. Reimportar atualiza pelo ID de origem; um
 arquivo exportado antes do que já está não troca nada, e a classificação nunca desce.
 
+## Envio de um projeto por vez
+
+Além do arquivo, a instância recebe **um projeto por envio** pela porta de entrada `plantaterra.projeto`
+(`POST /entrada/plantaterra.projeto/`, ADR 030 do núcleo), com o token de dispositivo ou o token OIDC do
+aplicativo (escopo `entrada:plantaterra.projeto`). O corpo é o mesmo `plantaterra-backup` v1, mas:
+
+- **exatamente um projeto** (a pessoa escolhe qual); dois ou mais são recusados com 422;
+- **só as fichas de espécie que as plantas dele usam** (`especie_id`); ficha que sobra é recusada;
+- nada é gravado se o envio for recusado; reenviar o mesmo projeto não muda nada (`iguais`), e um envio
+  exportado antes do que já está não troca nada (`mais_antigos`).
+
+Resposta: `{"projeto": {"id", "nome"}, "resultado": {...}}`. Enviar outro projeto **não apaga** os plantios
+do primeiro (o "sumiu" é por projeto). O que vale para o tamanho é o limite da porta (5 MB por envio).
+**Ainda não há** o lado do aplicativo: ele continua sem falar com a instância.
+
 ## Backups
 
 Cada arquivo importado fica listado em `/plantaterra/` (dono ou administrador) e pode ser baixado como

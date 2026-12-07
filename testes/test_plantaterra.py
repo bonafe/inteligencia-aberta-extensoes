@@ -184,3 +184,61 @@ def test_imports_e_estilos_dos_componentes_existem():
             if not (arquivo.parent / alvo).is_file():
                 faltam.append(f"{arquivo.relative_to(PACK)} → {alvo}")
     assert faltam == []
+
+
+# ── envio de um projeto por vez (ADR 030) ───────────────────────────────────
+
+def _projeto(pid="p1", nome="Sítio", especie="e1", exportado_em=1000, plantas=None, especies=None) -> bytes:
+    plantas = [{"id": f"{pid}-pl", "indice_metro": 1, "especie_id": especie}] if plantas is None else plantas
+    return json.dumps({
+        "formato": "plantaterra-backup", "formato_versao": 1, "exportado_em": exportado_em,
+        "projetos": [{"projeto": {"id": pid, "nome": nome}, "trilhas": [], "estacoes": [], "elementos_contexto": [],
+                      "safs": [{"saf": {"id": f"{pid}-s"}, "linhas": [{"linha": {"id": f"{pid}-l"}, "plantas": plantas}]}]}],
+        "especies": [{"id": "e1", "c": "Coffea arabica", "p": ["café"]}] if especies is None else especies,
+    }).encode()
+
+
+def test_envio_de_um_projeto_grava_e_diz_o_resultado(garage):
+    from ia_plantaterra import recebimento
+    ana, org = _pessoa("ana")
+    remetente = type("R", (), {"organization": org, "user": ana})()
+    status, corpo = recebimento.receber(remetente, _projeto())
+    assert status == 200 and corpo["projeto"] == {"id": "p1", "nome": "Sítio"}
+    assert corpo["resultado"]["projetos"] == {"novos": 1}
+    assert recebimento.receber(remetente, _projeto())[1]["resultado"]["projetos"] == {"iguais": 1}   # idempotente
+    assert recebimento.receber(remetente, _projeto(exportado_em=500, nome="Antigo"))[1]["resultado"]["projetos"] == {"mais_antigos": 1}
+    assert Artifact.objects.get(content__categoria=importacao.PROJETO).content["nome"] == "Sítio"
+
+
+def test_envio_recusa_mais_de_um_projeto_e_especie_sem_uso(garage):
+    from ia_plantaterra import recebimento
+    ana, org = _pessoa("ana")
+    remetente = type("R", (), {"organization": org, "user": ana})()
+    dois = json.loads(_backup())
+    dois["projetos"].append({"projeto": {"id": "p2", "nome": "Outro"}})
+    assert recebimento.receber(remetente, json.dumps(dois).encode()) == (422, {"error": "envie um projeto por vez."})
+    solta = _projeto(especies=[{"id": "e1", "c": "x"}, {"id": "e9", "c": "y"}])
+    assert recebimento.receber(remetente, solta)[0] == 422
+    assert recebimento.receber(remetente, b"nao e json")[0] == 422
+    assert not Artifact.objects.exists()   # nada é gravado quando o envio é recusado
+
+
+def test_enviar_outro_projeto_nao_apaga_os_plantios_do_primeiro(garage):
+    from ia_plantaterra import recebimento
+    ana, org = _pessoa("ana")
+    remetente = type("R", (), {"organization": org, "user": ana})()
+    recebimento.receber(remetente, _projeto("p1"))
+    recebimento.receber(remetente, _projeto("p2", nome="Outra", exportado_em=2000))
+    assert Plantio.objects.filter(tenant=org).count() == 2
+    assert not EventoPlantio.objects.filter(plantio__tenant=org, tipo=EventoPlantio.Tipo.SUMIU).exists()
+
+
+def test_pela_porta_de_entrada_do_nucleo_com_token_de_dispositivo(garage):
+    from django.test import Client
+    from apps.accounts import dispositivos
+    ana, org = _pessoa("ana")
+    _, segredo = dispositivos.criar(ana, org, "celular", "plantaterra.projeto")
+    resp = Client().post("/entrada/plantaterra.projeto/", data=_projeto(), content_type="application/json",
+                         HTTP_AUTHORIZATION=f"Bearer {segredo}")
+    assert resp.status_code == 200 and resp.json()["projeto"]["id"] == "p1"
+    assert Artifact.objects.filter(tenant=org, content__categoria=importacao.PROJETO).count() == 1
