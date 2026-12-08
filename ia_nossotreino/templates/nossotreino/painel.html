@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}NossoTreino — Inteligência Aberta{% endblock %}
+
+{% block content %}
+<style>
+  .bloco { background:#fff; color:#111827; border:1px solid #e5e7eb; border-radius:8px; padding:1.25rem 1.5rem; margin-top:1.25rem; overflow-x:auto; }
+  table.t { width:100%; border-collapse:collapse; font-size:.86rem; }
+  table.t th, table.t td { text-align:left; padding:.35rem .5rem; border-top:1px solid #f1f5f9; }
+  .bloco form { display:inline; }
+</style>
+<h1>NossoTreino</h1>
+{% for m in messages %}<p class="bloco">{{ m }}</p>{% endfor %}
+
+{% if convites %}
+<div class="bloco">
+  <h2>Convites para você</h2>
+  {% for c in convites %}
+  <p><strong>{{ c.professor.username }}</strong> quer acompanhar o aluno “{{ c.aluno_nome }}” como você.
+  Ao aceitar, <strong>você</strong> passa a ver planos, treinos, medidas e fotos desse aluno que essa pessoa guardou, e
+  <strong>ela</strong> passa a ver os que você enviar dele. Os outros alunos de cada um não entram.</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="vinculo" value="{{ c.pk }}">
+    <button name="acao" value="aceitar">Aceitar</button> <button name="acao" value="recusar">Recusar</button></form>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="bloco">
+  <h2>Alunos que você enviou ({{ org.name }})</h2>
+  <table class="t">
+    <tr><th>Aluno</th><th>Registros</th><th>Medidas e fotos</th><th>Último envio</th><th>Convidar um usuário desta instância</th></tr>
+    {% for a in alunos %}
+    <tr>
+      <td>{{ a.nome }}</td><td>{{ a.total }}</td><td>{{ a.corpo }}</td><td>{{ a.ultimo|date:"d/m/Y H:i" }}</td>
+      <td><form method="post">{% csrf_token %}<input type="hidden" name="aluno" value="{{ a.aluno }}">
+        <input name="usuario" required placeholder="nome de usuário"> <button name="acao" value="convidar">Convidar</button></form></td>
+    </tr>
+    {% empty %}<tr><td colspan="5">Nada recebido ainda. No NossoTreino, abra “Servidor” e ligue o envio de um aluno.</td></tr>{% endfor %}
+  </table>
+</div>
+
+{% if vinculos or enviados %}
+<div class="bloco">
+  <h2>Vínculos</h2>
+  {% for v in vinculos %}
+  <p>“{{ v.aluno_nome }}”: {{ v.professor.username }} acompanha {{ v.convidado.username }}
+    <form method="post">{% csrf_token %}<input type="hidden" name="vinculo" value="{{ v.pk }}"><button name="acao" value="encerrar">Encerrar</button></form></p>
+  {% endfor %}
+  {% for v in enviados %}
+  <p>“{{ v.aluno_nome }}”: esperando {{ v.convidado.username }} aceitar
+    <form method="post">{% csrf_token %}<input type="hidden" name="vinculo" value="{{ v.pk }}"><button name="acao" value="encerrar">Cancelar</button></form></p>
+  {% endfor %}
+  <p><small>Encerrar impede novas leituras; o que já foi baixado para um aparelho continua nele.</small></p>
+</div>
+{% endif %}
+{% endblock %}
